@@ -85,7 +85,7 @@ const SUBS=[
 ['প্রক্রিয়াজাতকরণ, মৎস্য সম্পদ ব্যবস্থাপনা, সম্প্রসারণ, অর্থনীতি, গ্রামীণ সমাজবিজ্ঞান, বিপণন ও সমবায়','Fish Processing & Handling, Fisheries resources & Management and Extension, Economics, Rural sociology, Marketing & Cooperation','313123','🏭'],
 ['মৎস্য জেনেটিক্স, রোগতত্ত্ব ও পরজীবিবিদ্যা','Fish Genetics and Fish Pathology & Parasitology','313125','🦠']];
 function seed(){return{th:'',key:'',model:'',show:0,subs:SUBS.map(x=>({id:U(),n:x[0],en:x[1],code:x[2],ic:x[3],items:[]}))}}
-function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.subs)return d}catch(e){}return seed()}
+function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.subs){if(!d.eng)d.eng='off';return d}}catch(e){}const d=seed();d.eng='off';return d}
 let D=load(),v={s:null,sec:'k',f:0},OP=new Set(),IM=[],SC={s:0,sec:'auto'},RV=[],MC=null,AN=1,FS='k',FD=null,cbk=null,SF={};
 function sv(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){tt('সেভ হয়নি: ফোনে জায়গা কম')}}
 function tt(m){const e=$('#tt');e.textContent=m;e.style.display='block';clearTimeout(tt.t);tt.t=setTimeout(()=>e.style.display='none',2400)}
@@ -134,37 +134,73 @@ function sdl(i){cf(`"${D.subs[i].n}" বিষয় ও এর ${bn(D.subs[i].i
 const PROMPT=`ছবিগুলো পরীক্ষার প্রশ্ন ও উত্তরের পাতা (বাংলা/ইংরেজি, মৎস্য বিজ্ঞান)। ছবির সব প্রশ্ন ও তার উত্তর হুবহু লিখে একটি JSON array আকারে দাও।
 নিয়ম: ১) নিজে থেকে কিছু বানাবে না, কিছু বাদ দেবে না; ছবিতে যেভাবে আছে সেভাবে (বাংলা ও ইংরেজি দুটোই) লিখবে। ২) প্রশ্নের ক্রমিক নম্বর (১।, ২., Q1) বাদ দিয়ে শুধু প্রশ্নের লেখা q-তে দাও। ৩) উত্তরে একাধিক লাইন বা পয়েন্ট থাকলে \\n দিয়ে লাইন ভাঙবে। ৪) উত্তর ছবিতে না থাকলে a খালি রাখবে। ৫) প্রশ্নের পাশে বা বিভাগের শিরোনামে নম্বর (যেমন ১, ৪, ১০) লেখা থাকলে marks-এ ইংরেজি সংখ্যায় দাও, না থাকলে null।
 শুধু JSON দাও, অন্য কিছু নয়: [{"q":"","a":"","marks":null}]`;
-function fT(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
+let STOP=0,CUR=null,RAW='',TW=null,OL=null;
+function fT(u,o,ms){const c=new AbortController();CUR=c;const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
+function stopScan(){STOP=1;if(CUR)CUR.abort();const p=$('#pgt');if(p)p.textContent='⏹ থামানো হচ্ছে…'}
 const vn=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[0,0])[1]);
 async function mdl(){if(D.model)return[D.model];if(MC)return MC;let l=[];
-try{const r=await fT(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(D.key)}`,{},15000),j=await r.json();
+try{const r=await fT(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(D.key)}`,{},12000),j=await r.json();
 l=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash/.test(m.name)&&!/lite|image|tts|live|audio|exp|thinking|robotics|computer|native/.test(m.name)).map(m=>m.name.replace('models/',''))}catch(e){}
-l.sort((a,b)=>vn(b)-vn(a)||(/preview/.test(a)?1:0)-(/preview/.test(b)?1:0));l=l.slice(0,3);if(!l.includes('gemini-2.5-flash'))l.push('gemini-2.5-flash');MC=l;return l}
+l.sort((a,b)=>(/preview/.test(a)?1:0)-(/preview/.test(b)?1:0)||vn(b)-vn(a));l=l.slice(0,3);if(!l.includes('gemini-2.5-flash'))l.push('gemini-2.5-flash');MC=l;return l}
 function parseJ(t){t=t.replace(/```json|```/g,'');const a=t.indexOf('['),b=t.lastIndexOf(']');if(a<0||b<0)throw new Error('উত্তর বোঝা যায়নি');let j=JSON.parse(t.slice(a,b+1));return j.map(x=>({q:String(x.q||'').trim(),a:String(x.a||'').trim(),m:x.marks})).filter(x=>x.q)}
-async function gem(d,ms){let last;for(const m of ms){try{
-const r=await fT(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(D.key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{temperature:.1,responseMimeType:'application/json'}})},90000);
+async function gem(d,ms,on){let last;for(const m of ms){if(STOP)break;on&&on(m);try{
+const r=await fT(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(D.key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}}]}],generationConfig:{temperature:.1,responseMimeType:'application/json'}})},45000);
 const j=await r.json();
 if(!r.ok){const msg=(j.error&&j.error.message)||('ত্রুটি '+r.status);if(r.status==400&&/API key/i.test(msg)){const e=new Error('API Key ঠিক নয়, সেটিংসে দেখুন');e.fatal=1;throw e}last=new Error(r.status==429?'কোটা শেষ, একটু পরে চেষ্টা করুন':msg);continue}
 const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');return parseJ(t)
-}catch(e){if(e.fatal)throw e;last=e.name=='AbortError'?new Error('সময় শেষ, আবার চেষ্টা করুন'):e.name=='TypeError'?new Error('ইন্টারনেট সংযোগ দেখুন'):e}}
+}catch(e){if(STOP){const x=new Error('থামানো হয়েছে');x.fatal=1;throw x}if(e.fatal)throw e;last=e.name=='AbortError'?new Error('সময় শেষ (৪৫ সেকেন্ড), আবার চেষ্টা করুন'):e.name=='TypeError'?new Error('ইন্টারনেট সংযোগ দেখুন'):e}}
 throw last||new Error('স্ক্যান ব্যর্থ')}
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const M=1800,r=Math.min(1,M/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*r);c.height=Math.round(i.height*r);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);res(d)};i.onerror=()=>rej(new Error('ছবি খোলা যায়নি'));i.src=u})}
 const secOf=(m,a)=>{m=parseInt(m);if(m>0)return m<=2?'k':m<=6?'kh':'g';const w=(a||'').trim().split(/\s+/).filter(Boolean).length;return w<=25?'k':w<=140?'kh':'g'};
 const nk=s=>String(s).replace(/[\s\u200c\u200d.,;:?!।'"()\[\]\-–—]+/g,'').toLowerCase();
 function scn(){if(v.s!=null)SC.s=v.s;else if(SC.s>=D.subs.length)SC.s=0;IM=[];
-sheet(`<h3>📷 ছবি থেকে প্রশ্ন-উত্তর</h3>${D.key?'':'<div class="warn">⚠️ স্ক্যানের জন্য আগে Gemini API Key দিতে হবে। <b onclick="cfg()" style="text-decoration:underline">সেটিংস খুলুন</b></div>'}<small class="mu">বিষয়</small><select id="sc_s" onchange="SC.s=+this.value">${D.subs.map((s,i)=>`<option value="${i}" ${i==SC.s?'selected':''}>${esc(s.ic+' '+s.n)}</option>`).join('')}</select><small class="mu">বিভাগ</small><div class="sm2" id="sc_c">${scc()}</div><div class="sm2"><button class="pb" onclick="$('#fc').click()">📷 ক্যামেরা</button><button class="pb" onclick="$('#fg').click()">🖼️ গ্যালারি</button></div><div class="ths" id="th"></div><button class="pb" id="gob" onclick="runScan()">🔍 স্ক্যান শুরু করুন</button><div id="pgt" class="mu" style="text-align:center"></div><p class="mu">টিপ: লেখা যত পরিষ্কার ও সোজা, ফল তত ভালো। "অটো" দিলে নম্বর বা উত্তরের দৈর্ঘ্য দেখে ক/খ/গ ভাগ নিজেই করে নেবে।</p>`)}
+sheet(`<h3>📷 ছবি থেকে প্রশ্ন-উত্তর</h3><small class="mu">বিষয়</small><select id="sc_s" onchange="SC.s=+this.value">${D.subs.map((s,i)=>`<option value="${i}" ${i==SC.s?'selected':''}>${esc(s.ic+' '+s.n)}</option>`).join('')}</select><small class="mu">স্ক্যান পদ্ধতি</small><div class="sm2" id="sc_e">${sce()}</div><small class="mu">বিভাগ</small><div class="sm2" id="sc_c">${scc()}</div><div class="sm2"><button class="pb" onclick="$('#fc').click()">📷 ক্যামেরা</button><button class="pb" onclick="$('#fg').click()">🖼️ গ্যালারি</button></div><div class="ths" id="th"></div><button class="pb" id="gob" onclick="runScan()">🔍 স্ক্যান শুরু করুন</button><button class="pb" id="stp" style="background:#ef4444;display:none" onclick="stopScan()">⏹ থামান</button><div id="pgt" class="mu" style="text-align:center"></div><p class="mu">📴 অফলাইন: ইন্টারনেট ছাড়াই ফোনে বাংলা+ইংরেজি পড়ে (ছাপা লেখায় ভালো, প্রথমবার একটু সময় লাগে)। 🤖 Gemini: ইন্টারনেট ও API Key লাগে, হাতের লেখায় ভালো। "ক/খ/গ" না বেছে দিলে নম্বর বা উত্তরের দৈর্ঘ্য দেখে নিজেই ভাগ করবে।</p>`)}
+function sce(){return[['off','📴 অফলাইন'],['ai','🤖 Gemini']].map(x=>`<button class="${D.eng==x[0]?'on':''}" onclick="D.eng='${x[0]}';sv();$('#sc_e').innerHTML=sce()">${x[1]}</button>`).join('')}
 function scc(){return[['auto','🤖 অটো'],['k','ক · ১'],['kh','খ · ৪'],['g','গ · ১০']].map(x=>`<button class="${SC.sec==x[0]?'on':''}" onclick="SC.sec='${x[0]}';$('#sc_c').innerHTML=scc()">${x[1]}</button>`).join('')}
+/* ---------- offline OCR (Tesseract, ফোনেই চলে) ---------- */
+const b2e=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+function loadJs(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('অফলাইন OCR ফাইল নেই — Fish দিয়ে নতুন APK বানিয়ে ইনস্টল করুন'));document.head.appendChild(e)})}
+const abs=p=>new URL(p,location.href).href;
+async function getW(){if(TW)return TW;if(!window.Tesseract)await loadJs('ocr/tesseract.min.js');
+const init=Tesseract.createWorker(['ben','eng'],1,{workerPath:abs('ocr/worker.min.js'),corePath:abs('ocr/core/'),langPath:abs('ocr/lang/'),gzip:false,cacheMethod:'none',workerBlobURL:false,logger:m=>OL&&OL(m)});
+const w=await Promise.race([init,new Promise((_,no)=>setTimeout(()=>no(new Error('OCR চালু হয়নি (সময় শেষ)')),120000))]);
+await w.setParameters({tessedit_pageseg_mode:'3',preserve_interword_spaces:'1'});TW=w;return w}
+function prep(d){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const L=2200,r=Math.min(2,L/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*r);c.height=Math.round(i.height*r);const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);const im=x.getImageData(0,0,c.width,c.height),p=im.data,h=new Uint32Array(256);
+for(let k=0;k<p.length;k+=4){const g=(p[k]*.3+p[k+1]*.59+p[k+2]*.11)|0;p[k]=p[k+1]=p[k+2]=g;h[g]++}
+const n=p.length/4;let a=0,lo=0,hi=255;for(;lo<255;lo++){a+=h[lo];if(a>n*.02)break}a=0;for(;hi>0;hi--){a+=h[hi];if(a>n*.02)break}
+const sc=hi>lo+10?255/(hi-lo):1;for(let k=0;k<p.length;k+=4){const g=Math.max(0,Math.min(255,(p[k]-lo)*sc));p[k]=p[k+1]=p[k+2]=g}x.putImageData(im,0,0);ok(c)};i.onerror=()=>no(new Error('ছবি খোলা যায়নি'));i.src=d})}
+async function ocr(d,on){on('⏳ OCR ইঞ্জিন চালু হচ্ছে… (প্রথমবার ১ মিনিটের মতো লাগতে পারে)');OL=m=>{if(m.status=='recognizing text')on(`📖 লেখা পড়া হচ্ছে ${bn(Math.round(m.progress*100))}%`);else if(/loading|initializ/.test(m.status||''))on('⏳ ভাষা ফাইল লোড হচ্ছে…')};
+const w=await getW();on('🖼️ ছবি পরিষ্কার করা হচ্ছে…');const c=await prep(d);if(STOP)throw new Error('থামানো হয়েছে');const r=await w.recognize(c);return r.data.text||''}
+function parseQA(t){const L=t.replace(/\r/g,'').split('\n').map(x=>x.replace(/[ \t]+/g,' ').trim()).filter(x=>x.length>1);
+const QN=/^(?:প্রশ্ন|Question|Q)?\s*[:.\-]?\s*([০-৯0-9]{1,3})\s*[।.)\-:–]\s*(.+)$/i,QP=/^(?:প্রশ্ন|Question|Q)\s*[:：.\-।]\s*(.+)$/i,AN=/^(?:উত্তর|উঃ|উ|Ans(?:wer)?)\s*[:：.\-।]\s*(.*)$/i;
+const out=[];let cur=null,mode='q',last=0;const fl=()=>{if(cur&&cur.q.trim())out.push(cur);cur=null};
+for(const ln of L){let m;
+if(m=ln.match(AN)){if(!cur)cur={q:'',a:''};mode='a';if(m[1])cur.a+=(cur.a?'\n':'')+m[1];continue}
+if(m=ln.match(QN)){const n=+b2e(m[1]);if(!cur||mode=='q'||!last||n==last+1){fl();cur={q:m[2],a:''};mode='q';last=n;continue}}
+else if(m=ln.match(QP)){fl();cur={q:m[1],a:''};mode='q';continue}
+if(!cur){cur={q:ln,a:''};mode='q';continue}
+if(mode=='q'&&/[?？]\s*$/.test(cur.q))mode='a';
+if(mode=='q')cur.q+=' '+ln;else cur.a+=(cur.a?'\n':'')+ln}
+fl();
+out.forEach(x=>{const m=x.q.match(/[\[\(（]\s*([০-৯0-9]{1,2})\s*(?:নম্বর|marks?)?\s*[\]\)）]\s*$/i);if(m){x.m=+b2e(m[1]);x.q=x.q.replace(m[0],'').trim()}x.q=x.q.trim();x.a=x.a.trim()});
+let r=out.filter(x=>x.q.length>2);if(!r.length&&L.length)r=[{q:L[0],a:L.slice(1).join('\n')}];return r}
 async function addI(el){const fs=[...el.files];el.value='';for(const f of fs){try{IM.push(await shrink(f))}catch(e){tt(e.message)}}thmb()}
 function thmb(){const e=$('#th');if(e)e.innerHTML=IM.map((d,i)=>`<div class="tm"><img src="${d}"><button onclick="IM.splice(${i},1);thmb()">✕</button></div>`).join('')}
-async function runScan(){if(!D.key){tt('আগে API Key দিন');return cfg()}if(!IM.length)return tt('আগে ছবি যোগ করুন');
-const b=$('#gob'),p=$('#pgt');b.disabled=true;let out=[],bad=0,msg='';const ms=await mdl();
-for(let i=0;i<IM.length;i++){p.textContent=`⏳ স্ক্যান হচ্ছে ${bn(i+1)}/${bn(IM.length)}…`;try{out=out.concat(await gem(IM[i],ms))}catch(e){bad++;msg=e.message;if(e.fatal)break}}
-b.disabled=false;if(!out.length){p.textContent='❌ '+(msg||'কোনো প্রশ্ন পাওয়া যায়নি, আরও পরিষ্কার ছবি তুলুন');return}
+async function runScan(){if(!IM.length)return tt('আগে ছবি যোগ করুন');
+if(D.eng=='ai'&&!D.key){tt('Gemini-র জন্য আগে API Key দিন');return cfg()}
+const b=$('#gob'),p=$('#pgt'),sp=$('#stp');b.disabled=true;sp.style.display='block';STOP=0;RAW='';let out=[],bad=0,msg='',iv=null;
+try{
+if(D.eng!='ai'){for(let i=0;i<IM.length&&!STOP;i++){const pre=`ছবি ${bn(i+1)}/${bn(IM.length)} · `;try{const t=await ocr(IM[i],x=>{p.textContent=pre+x});RAW+=t+'\n\n';out=out.concat(parseQA(t))}catch(e){bad++;msg=e.message}}}
+else{const ms=await mdl();for(let i=0;i<IM.length&&!STOP;i++){let cm='',t0=Date.now();clearInterval(iv);iv=setInterval(()=>p.textContent=`⏳ ছবি ${bn(i+1)}/${bn(IM.length)} · Gemini (${cm}) ${bn(Math.round((Date.now()-t0)/1000))} সেকেন্ড…`,1000);
+try{out=out.concat(await gem(IM[i],ms,m=>{cm=m;t0=Date.now()}))}catch(e){bad++;msg=e.message;if(e.fatal)break}}}
+}finally{clearInterval(iv);b.disabled=false;sp.style.display='none'}
+if(STOP&&!out.length){p.textContent='⏹ থামানো হয়েছে';return}
+if(!out.length){p.textContent='❌ '+(msg||'কোনো প্রশ্ন পাওয়া যায়নি, আরও পরিষ্কার ছবি তুলুন');return}
 const have=new Set(D.subs[SC.s].items.map(x=>nk(x.q))),seen=new Set();
 RV=out.map(x=>{const k=nk(x.q),dup=have.has(k)||seen.has(k);seen.add(k);return{q:x.q,a:x.a,sec:SC.sec=='auto'?secOf(x.m,x.a):SC.sec,keep:!dup,dup}});
 if(bad)tt(`${bn(bad)}টি ছবি স্ক্যান হয়নি`);rvw()}
 function rvi(i){const x=RV[i],c=SEC[x.sec];return`<div class="rv ${x.keep?'':'off'}" id="rv${i}" style="--c:${c.c}"><div class="rt"><input type="checkbox" ${x.keep?'checked':''} onchange="RV[${i}].keep=this.checked;$('#rv${i}').classList.toggle('off',!this.checked);rvc()"><span class="nm">${bn(i+1)}</span><div class="mini">${Object.keys(SEC).map(k=>`<button class="${x.sec==k?'on':''}" onclick="RV[${i}].sec='${k}';$('#rv${i}').outerHTML=rvi(${i})">${SEC[k].n}</button>`).join('')}</div>${x.dup?'<small class="mu">⚠️ আগে থেকে আছে</small>':''}</div><textarea rows="2" oninput="RV[${i}].q=this.value">${esc(x.q)}</textarea><textarea rows="${Math.min(12,Math.max(3,x.a.split('\n').length+1))}" placeholder="উত্তর" oninput="RV[${i}].a=this.value">${esc(x.a)}</textarea></div>`}
-function rvw(){const n=RV.filter(x=>x.keep).length;sheet(`<h3>✅ ${bn(RV.length)}টি প্রশ্ন পাওয়া গেছে</h3><p class="mu">দেখে ঠিক করে নিন — বিভাগ বদলানো, লেখা সম্পাদনা বা টিক তুলে বাদ দেওয়া যাবে।</p>${RV.map((x,i)=>rvi(i)).join('')}<button class="pb" id="rvs" onclick="rvs()">💾 সেভ করুন (${bn(n)}টি)</button>`)}
+function rvw(){const n=RV.filter(x=>x.keep).length;sheet(`<h3>✅ ${bn(RV.length)}টি প্রশ্ন পাওয়া গেছে</h3><p class="mu">দেখে ঠিক করে নিন — বিভাগ বদলানো, লেখা সম্পাদনা বা টিক তুলে বাদ দেওয়া যাবে।</p>${RAW?`<details><summary>📝 OCR-এর কাঁচা লেখা (ভুল ভাগ হলে এখান থেকে কপি করুন)</summary><textarea readonly rows="8">${esc(RAW)}</textarea></details>`:''}${RV.map((x,i)=>rvi(i)).join('')}<button class="pb" id="rvs" onclick="rvs()">💾 সেভ করুন (${bn(n)}টি)</button>`)}
 function rvc(){const b=$('#rvs');if(b)b.textContent=`💾 সেভ করুন (${bn(RV.filter(x=>x.keep).length)}টি)`}
 function rvs(){const L=RV.filter(x=>x.keep&&x.q.trim());if(!L.length)return tt('কিছু বেছে নিন');const s=D.subs[SC.s],cn={k:0,kh:0,g:0};
 L.forEach(x=>{s.items.push({id:U(),sec:x.sec,q:x.q.trim(),a:x.a.trim(),t:Date.now()});cn[x.sec]++});sv();closeSh();
