@@ -23,6 +23,17 @@ jobs:
       - name: Install
         run: npm install
 
+      - name: Offline OCR files (Bengali + English)
+        run: |
+          mkdir -p www/ocr/core www/ocr/lang
+          cp node_modules/tesseract.js/dist/tesseract.min.js www/ocr/
+          cp node_modules/tesseract.js/dist/worker.min.js www/ocr/
+          cp node_modules/tesseract.js-core/tesseract-core*.js www/ocr/core/
+          cp node_modules/tesseract.js-core/tesseract-core*.wasm www/ocr/core/ || true
+          curl -fL --retry 3 -o www/ocr/lang/ben.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/ben.traineddata
+          curl -fL --retry 3 -o www/ocr/lang/eng.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata
+          ls -lh www/ocr www/ocr/core www/ocr/lang
+
       - name: Add Android and permissions
         run: |
           npx cap add android
