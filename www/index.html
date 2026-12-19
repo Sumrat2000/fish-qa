@@ -54,6 +54,17 @@ input,textarea,select{width:100%;background:var(--card);color:var(--tx);border:1
 .rv{background:var(--card);border-left:6px solid var(--c);border-radius:14px;padding:10px;margin:10px 0;box-shadow:var(--sh)}.rv.off{opacity:.45}
 .rt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rt input{width:20px;height:20px;margin:0}.rt .mini{margin:0;display:flex;gap:5px}.rt .mini button{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:2px 10px;font-size:12px}.rt .mini button.on{background:var(--c);color:#fff;border-color:transparent}
 .rv textarea{margin:6px 0 0;min-height:0;font-size:14px}
+
+.sub b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.yr{display:inline-block;background:#f59e0b26;color:#b45309;border-radius:10px;padding:0 8px;font-size:11px;margin:3px 4px 0 0;font-weight:600}
+:root[data-theme="dark"] .yr{color:#fbbf24}
+.ab{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.ab button{background:linear-gradient(135deg,var(--pr),var(--pr2));color:#fff;border-radius:14px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.blk{margin:9px 0 2px;border:1px solid var(--bd);border-radius:14px;padding:9px 11px;background:color-mix(in srgb,var(--pr) 6%,transparent);animation:fade .3s}.blk>b{font-size:13px}
+.kws{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.kws span{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:600}
+.bx{white-space:pre-wrap;word-break:break-word;font-size:14.5px;margin:6px 0}
+.bt{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}.bt button{background:color-mix(in srgb,var(--mu) 14%,transparent);border-radius:11px;padding:3px 11px;font-size:12px}
+.itp{margin:9px 0 2px;border:2px dashed var(--bd);border-radius:14px;padding:14px;text-align:center;color:var(--mu);cursor:pointer;font-size:14px}.itp small{display:block;font-size:11.5px;margin-top:2px}
+.ia{margin:9px 0 2px}.ia img{width:100%;border-radius:14px;border:1px solid var(--bd);background:#fff;display:block}
 body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.28;animation:blob 18s ease-in-out infinite alternate;pointer-events:none}
 body::before{background:#8b5cf6;top:-26vmax;left:-22vmax}body::after{background:#22d3ee;bottom:-26vmax;right:-22vmax;animation-delay:-9s}
 @keyframes up{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:none}}
@@ -68,6 +79,7 @@ body::before{background:#8b5cf6;top:-26vmax;left:-22vmax}body::after{background:
 <div class="nav" id="nv"><button onclick="nav(0)"><span>🏠</span>হোম</button><button onclick="nav(1)"><span>🔍</span>খুঁজুন</button><button class="sc" onclick="nav(2)"><span>📷</span>স্ক্যান</button><button onclick="nav(3)"><span>⭐</span>গুরুত্বপূর্ণ</button><button onclick="nav(4)"><span>⚙️</span>সেটিংস</button></div>
 <input type="file" id="fc" accept="image/*" capture="environment" hidden onchange="addI(this)">
 <input type="file" id="fg" accept="image/*" multiple hidden onchange="addI(this)">
+<input type="file" id="fi" accept="image/*" hidden onchange="gimg(this)">
 <input type="file" id="bf" accept=".json,application/json" hidden onchange="ffile(this)">
 <div class="sheet" id="sh" onclick="if(event.target.id=='sh')closeSh()"><div class="sh" id="sb"></div></div><div id="tt"></div>
 <script>
@@ -77,16 +89,17 @@ const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const SEC={k:{n:'ক',t:'শর্ট প্রশ্ন',m:1,c:'#10b981'},kh:{n:'খ',t:'ব্রিফ প্রশ্ন',m:4,c:'#f59e0b'},g:{n:'গ',t:'ব্রড প্রশ্ন',m:10,c:'#ef4444'}};
 const GR=[['#6366f1','#a855f7'],['#0ea5e9','#22d3ee'],['#10b981','#84cc16'],['#f59e0b','#f97316'],['#ef4444','#ec4899'],['#8b5cf6','#6366f1'],['#14b8a6','#3b82f6'],['#ec4899','#f59e0b']];
 const SUBS=[
-['অ্যাডভান্স বায়োলজি','Advance Biology','313101','🧬'],
-['মাছের শ্রেণিবিন্যাস, মৎস্য শারীরতত্ত্ব ও ইকথিওলজি','Fish Taxonomy, Fish Physiology and Ichthyology','313115','🐟'],
-['মৎস্য জীববিদ্যা, জলজ চাষের পুষ্টি ও জনসংখ্যা গতিবিদ্যা','Fish Biology, Aquaculture nutrition and Population dynamics','313117','🍤'],
-['মৎস্য বাস্তুবিদ্যা, লিমনোলজি ও সমুদ্রবিজ্ঞান','Fish Ecology, Fish limnology and Oceanography','313119','🌊'],
-['জলজ চাষ ও মৎস্য প্রযুক্তি এবং আহরণ','Aquaculture and Fisheries Technology & Harvesting','313121','🎣'],
-['প্রক্রিয়াজাতকরণ, মৎস্য সম্পদ ব্যবস্থাপনা, সম্প্রসারণ, অর্থনীতি, গ্রামীণ সমাজবিজ্ঞান, বিপণন ও সমবায়','Fish Processing & Handling, Fisheries resources & Management and Extension, Economics, Rural sociology, Marketing & Cooperation','313123','🏭'],
-['মৎস্য জেনেটিক্স, রোগতত্ত্ব ও পরজীবিবিদ্যা','Fish Genetics and Fish Pathology & Parasitology','313125','🦠']];
-function seed(){return{th:'',key:'',model:'',show:0,subs:SUBS.map(x=>({id:U(),n:x[0],en:x[1],code:x[2],ic:x[3],items:[]}))}}
-function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.subs){if(!d.eng)d.eng='off';return d}}catch(e){}const d=seed();d.eng='off';return d}
-let D=load(),v={s:null,sec:'k',f:0},OP=new Set(),IM=[],SC={s:0,sec:'auto'},RV=[],MC=null,AN=1,FS='k',FD=null,cbk=null,SF={};
+['Advance Biology','','313101','🧬'],
+['Fish Taxonomy, Fish Physiology and Ichthyology','','313115','🐟'],
+['Fish Biology, Aquaculture nutrition and Population dynamics','','313117','🍤'],
+['Fish Ecology, Fish limnology and Oceanography','','313119','🌊'],
+['Aquaculture and Fisheries Technology & Harvesting','','313121','🎣'],
+['Fish Processing & Handling, Fisheries resources & Management and Extension, Economics, Rural sociology, Marketing & Cooperation','','313123','🏭'],
+['Fish Genetics and Fish Pathology & Parasitology','','313125','🦠']];
+function seed(){return{th:'',key:'',model:'',show:0,subs:SUBS.map(x=>({id:U(),n:x[0],en:x[1],code:x[2],ic:x[3],_en:1,items:[]}))}}
+function mig(d){d.subs.forEach(s=>{const x=SUBS.find(y=>y[2]==s.code);if(x&&!s._en){s.n=x[0];s.en='';s._en=1}});return d}
+function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.subs){if(!d.eng)d.eng='off';return mig(d)}}catch(e){}const d=seed();d.eng='off';return d}
+let D=load(),v={s:null,sec:'k',f:0,y:0},OP=new Set(),IM=[],SC={s:0,sec:'auto',yr:[]},RV=[],MC=null,AN=1,FS='k',FD=null,cbk=null,SF={};
 function sv(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){tt('সেভ হয়নি: ফোনে জায়গা কম')}}
 function tt(m){const e=$('#tt');e.textContent=m;e.style.display='block';clearTimeout(tt.t);tt.t=setTimeout(()=>e.style.display='none',2400)}
 function sheet(h){$('#sb').innerHTML=h;$('#sh').classList.add('on')}function closeSh(){$('#sh').classList.remove('on')}
@@ -94,42 +107,81 @@ function cf(m,f){cbk=f;sheet(`<h3>${m}</h3><div class="sm2"><button class="pb" o
 const S=()=>D.subs[v.s];
 function F(id){for(let s=0;s<D.subs.length;s++){const it=D.subs[s].items.find(x=>x.id==id);if(it)return{s,it}}}
 const cnt=(s,k)=>s.items.filter(x=>x.sec==k).length;
-function go(s,sec){v={s:s==null?null:s,sec:sec||'k',f:0};history.pushState({v},'');AN=1;R();scrollTo(0,0)}
-function R(){document.documentElement.dataset.theme=D.th||'';const a=$('#app');a.classList.remove('an');if(v.s!=null&&!D.subs[v.s])v={s:null,sec:'k',f:0};v.s==null?H(a):SV(a);document.querySelectorAll('.sub,.qc').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,14)));if(AN){a.classList.add('an');AN=0}}
+function go(s,sec){v={s:s==null?null:s,sec:sec||'k',f:0,y:0};history.pushState({v},'');AN=1;R();scrollTo(0,0)}
+function R(){document.documentElement.dataset.theme=D.th||'';const a=$('#app');a.classList.remove('an');if(v.s!=null&&!D.subs[v.s])v={s:null,sec:'k',f:0};v.s==null?H(a):SV(a);document.querySelectorAll('.sub,.qc').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,14)));if(AN){a.classList.add('an');AN=0}hyd()}
 /* ---------- home ---------- */
 function H(a){const all=D.subs.flatMap(s=>s.items),st=all.filter(x=>x.star).length,dn=all.filter(x=>x.done).length;
 a.innerHTML=`<div class="hero"><div class="hd"><div><small>মৎস্য বিজ্ঞান · পরীক্ষা প্রস্তুতি</small><h1>🐟 ফিশ প্রশ্নোত্তর</h1></div><button class="ib gl" onclick="cfg()">⚙️</button></div><p>${bn(D.subs.length)}টি বিষয় · ক বিভাগ ১ · খ বিভাগ ৪ · গ বিভাগ ১০ নম্বর</p><div class="st"><div onclick="ls('a')"><b>${bn(all.length)}</b>প্রশ্ন</div><div onclick="ls('s')"><b>${bn(st)}</b>⭐ গুরুত্বপূর্ণ</div><div onclick="ls('d')"><b>${bn(dn)}</b>✔ পড়া শেষ</div></div></div><input id="sq" class="sq" placeholder="🔍 সব প্রশ্ন-উত্তরে খুঁজুন…" oninput="sr(this.value)"><div id="sr"></div><div id="hm"><div class="grid">`+
 D.subs.map((s,i)=>{const n=s.items.length,dn=s.items.filter(x=>x.done).length,g=GR[i%GR.length];return`<div class="sub" style="background:linear-gradient(150deg,${g[0]},${g[1]})" onclick="go(${i})"><span class="mk">${esc(s.code||'')}</span><span class="ic">${s.ic}</span><b>${esc(s.n)}</b><span class="en">${esc(s.en||'')}</span><small>ক ${bn(cnt(s,'k'))} · খ ${bn(cnt(s,'kh'))} · গ ${bn(cnt(s,'g'))}</small><div class="pg"><i style="width:${n?dn/n*100:0}%"></i></div><small>${bn(dn)}/${bn(n)} পড়া শেষ</small></div>`}).join('')+`<div class="sub add" onclick="se()">+ নতুন বিষয়</div></div></div>`}
-function showR(l,t){$('#sr').innerHTML=`<div class="top"><h3 class="g" style="margin:0">${t}</h3><button style="border:1px solid var(--bd);background:var(--card);border-radius:18px;padding:4px 12px;font-size:13px" onclick="R()">← সব বিষয়</button></div>`+l.slice(0,120).map((x,i)=>qc(x.it,null,D.subs[x.s].ic+' '+D.subs[x.s].n)).join('')+(l.length?'':'<div class="empty">কিছু পাওয়া যায়নি</div>');$('#hm').style.display='none';document.querySelectorAll('#sr .qc').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,14)))}
+function showR(l,t){$('#sr').innerHTML=`<div class="top"><h3 class="g" style="margin:0">${t}</h3><button style="border:1px solid var(--bd);background:var(--card);border-radius:18px;padding:4px 12px;font-size:13px" onclick="R()">← সব বিষয়</button></div>`+l.slice(0,120).map((x,i)=>qc(x.it,null,D.subs[x.s].ic+' '+D.subs[x.s].n)).join('')+(l.length?'':'<div class="empty">কিছু পাওয়া যায়নি</div>');$('#hm').style.display='none';document.querySelectorAll('#sr .qc').forEach((e,i)=>e.style.setProperty('--i',Math.min(i,14)));hyd()}
 const allQ=()=>D.subs.flatMap((s,si)=>s.items.map(it=>({s:si,it})));
 function sr(q){q=q.trim().toLowerCase();if(!q){$('#sr').innerHTML='';$('#hm').style.display='';return}showR(allQ().filter(x=>(x.it.q+' '+x.it.a).toLowerCase().includes(q)),'ফলাফল')}
 function ls(f){if(v.s!=null)go();setTimeout(()=>showR(allQ().filter(x=>f=='s'?x.it.star:f=='d'?x.it.done:1),f=='s'?'⭐ গুরুত্বপূর্ণ':f=='d'?'✔ পড়া শেষ':'সব প্রশ্ন'),30)}
 /* ---------- subject ---------- */
-function SV(a){const s=S(),L=s.items.filter(x=>x.sec==v.sec&&(v.f==0||(v.f==1&&x.star)||(v.f==2&&!x.done)));
+function SV(a){const s=S(),L=s.items.filter(x=>x.sec==v.sec&&(v.f==0||(v.f==1&&x.star)||(v.f==2&&!x.done))&&(!v.y||(x.yr||[]).includes(v.y)));
 const tabs=Object.keys(SEC).map(k=>{const c=SEC[k];return`<button class="${v.sec==k?'on':''}" style="--c:${c.c}" onclick="v.sec='${k}';v.f=0;R()"><b>${c.n}</b><span>${c.t}</span><small>${bn(c.m)} নম্বর · ${bn(cnt(s,k))}টি</small></button>`}).join('');
-a.innerHTML=`<div class="top"><button class="ib" onclick="history.back()">←</button><div class="g"><h2>${s.ic} ${esc(s.n)}</h2><small class="mu">${esc(s.code||'')} · ${bn(s.items.length)}টি প্রশ্ন</small></div><button class="ib" onclick="se(${v.s})">⋯</button></div><div class="st3">${tabs}</div><div class="chips"><button class="${v.f==0?'on':''}" onclick="v.f=0;R()">সব</button><button class="${v.f==1?'on':''}" onclick="v.f=1;R()">⭐ গুরুত্বপূর্ণ</button><button class="${v.f==2?'on':''}" onclick="v.f=2;R()">○ অপঠিত</button><button class="${D.show?'on':''}" onclick="D.show=D.show?0:1;sv();R()">👁 সব উত্তর</button></div>`+
+a.innerHTML=`<div class="top"><button class="ib" onclick="history.back()">←</button><div class="g"><h2>${s.ic} ${esc(s.n)}</h2><small class="mu">${esc(s.code||'')} · ${bn(s.items.length)}টি প্রশ্ন</small></div><button class="ib" onclick="se(${v.s})">⋯</button></div><div class="st3">${tabs}</div><div class="chips"><button class="${v.f==0?'on':''}" onclick="v.f=0;R()">সব</button><button class="${v.f==1?'on':''}" onclick="v.f=1;R()">⭐ গুরুত্বপূর্ণ</button><button class="${v.f==2?'on':''}" onclick="v.f=2;R()">○ অপঠিত</button><button class="${D.show?'on':''}" onclick="D.show=D.show?0:1;sv();R()">👁 সব উত্তর</button></div><div class="chips"><button class="${v.y?'':'on'}" onclick="v.y=0;R()">সাল: সব</button>${[2019,2020,2021,2022,2023].map(y=>`<button class="${v.y==y?'on':''}" onclick="v.y=${y};R()">${bn(y)}</button>`).join('')}</div>`+
 (L.length?L.map((x,i)=>qc(x,i)).join(''):`<div class="empty">${SEC[v.sec].n} বিভাগে ${v.f?'কিছু নেই':'এখনো কোনো প্রশ্ন নেই'}<br>📷 ছবি তুলে অথবা ➕ দিয়ে যোগ করুন</div>`)+
 `<div class="sm2"><button class="pb" onclick="scn()">📷 ছবি থেকে যোগ</button><button class="pb" style="background:var(--mu)" onclick="qform()">➕ হাতে লিখে</button></div><button class="fab" onclick="qform()">＋</button>`}
-function qc(it,i,sub){const c=SEC[it.sec]||SEC.k,o=D.show||OP.has(it.id);
-return`<div class="qc ${it.done?'dn':''}" data-id="${it.id}" data-i="${i==null?'':i}" data-sub="${sub?esc(sub):''}" style="--c:${c.c}"><div class="qh" onclick="tg('${it.id}')"><span class="nm">${i!=null?bn(i+1):c.n}</span><div class="g"><div class="qt">${esc(it.q)}</div>${sub?`<span class="tag">${esc(sub)} · ${c.n} বিভাগ</span>`:''}</div><button class="ck2" onclick="event.stopPropagation();stt('${it.id}')">${it.star?'⭐':'☆'}</button></div>${o?`<div class="ans">${it.a?esc(it.a):'<span class="mu">উত্তর যোগ করা হয়নি</span>'}</div>`:`<div class="rvl" onclick="tg('${it.id}')">👁 উত্তর দেখুন</div>`}<div class="qf"><button onclick="dnq('${it.id}')">${it.done?'✔ পড়া শেষ':'○ পড়া শেষ'}</button><button onclick="qform('${it.id}')">✏️ সম্পাদনা</button></div></div>`}
-function rc(id,full){const e=document.querySelector(`[data-id="${id}"]`),f=F(id);if(!e||!f||(full&&v.s!=null&&v.f))return R();e.outerHTML=qc(f.it,e.dataset.i===''?null:+e.dataset.i,e.dataset.sub)}
+function qc(it,i,sub){const c=SEC[it.sec]||SEC.k,o=D.show||OP.has(it.id),id=it.id,x=it.sec!='k';
+const yr=(it.yr||[]).map(y=>`<span class="yr">${bn(y)}</span>`).join('');
+let ext='';
+if(o&&x){const B=k=>BZ.has(id+k)?'⏳':'';
+const bt=(k,cp)=>`<div class="bt">${cp?`<button onclick="cp('${id}','${k}')">📋 কপি</button>`:''}<button onclick="ai('${id}','${k}')">🔄 আবার</button><button onclick="dai('${id}','${k}')">✕</button></div>`;
+ext=`<div class="ab"><button onclick="ai('${id}','kw')">${B('kw')||'🔑'} কি-ওয়ার্ড</button><button onclick="ai('${id}','pts')">${B('pts')||'📝'} পয়েন্টে সাজান</button><button onclick="ai('${id}','ip')">${B('ip')||'🎨'} ছবির প্রম্পট</button></div>`
++(it.kw&&it.kw.length?`<div class="blk"><b>🔑 কি-ওয়ার্ড</b><div class="kws">${it.kw.map(k=>`<span>${esc(k)}</span>`).join('')}</div>${bt('kw')}</div>`:'')
++(it.pts?`<div class="blk"><b>✨ পয়েন্ট আকারে (AI)</b><div class="bx">${esc(it.pts)}</div>${bt('pts',1)}</div>`:'')
++(it.ip?`<div class="blk"><b>🎨 ছবির প্রম্পট (অন্য AI-তে দিন)</b><div class="bx">${esc(it.ip)}</div>${bt('ip',1)}</div>`:'')
++(it.img?`<div class="ia"><img data-im="${id}" alt=""><div class="bt"><button onclick="pimg('${id}')">🔄 বদলান</button><button onclick="dimg('${id}')">✕ সরান</button></div></div>`:`<div class="itp" onclick="pimg('${id}')">🖼️ এখানে ছবি যোগ করুন<small>প্রম্পট কপি করে অন্য AI-তে বানান, তারপর ছবিটা এখানে বসান</small></div>`)}
+return`<div class="qc ${it.done?'dn':''}" data-id="${id}" data-i="${i==null?'':i}" data-sub="${sub?esc(sub):''}" style="--c:${c.c}"><div class="qh" onclick="tg('${id}')"><span class="nm">${i!=null?bn(i+1):c.n}</span><div class="g"><div class="qt">${esc(it.q)}</div>${yr?`<div>${yr}</div>`:''}${sub?`<span class="tag">${esc(sub)} · ${c.n} বিভাগ</span>`:''}</div><button class="ck2" onclick="event.stopPropagation();stt('${id}')">${it.star?'⭐':'☆'}</button></div>${o?`<div class="ans">${it.a?esc(it.a):'<span class="mu">উত্তর যোগ করা হয়নি</span>'}</div>${ext}`:`<div class="rvl" onclick="tg('${id}')">👁 উত্তর দেখুন</div>`}<div class="qf"><button onclick="dnq('${id}')">${it.done?'✔ পড়া শেষ':'○ পড়া শেষ'}</button><button onclick="qform('${id}')">✏️ সম্পাদনা</button></div></div>`}
+function rc(id,full){const e=document.querySelector(`[data-id="${id}"]`),f=F(id);if(!e||!f||(full&&v.s!=null&&v.f))return R();e.outerHTML=qc(f.it,e.dataset.i===''?null:+e.dataset.i,e.dataset.sub);hyd()}
 function tg(id){OP.has(id)?OP.delete(id):OP.add(id);rc(id)}
 function stt(id){const f=F(id);f.it.star=f.it.star?0:1;sv();rc(id,1)}
 function dnq(id){const f=F(id);f.it.done=f.it.done?0:1;sv();rc(id,1)}
 /* ---------- add / edit question ---------- */
 function secChips(){return Object.keys(SEC).map(k=>`<button class="${FS==k?'on':''}" onclick="FS='${k}';$('#fsc').innerHTML=secChips()">${SEC[k].n} বিভাগ · ${bn(SEC[k].m)}</button>`).join('')}
-function qform(id){const f=id&&F(id),it=f?f.it:{q:'',a:'',sec:v.sec||'k'};FS=it.sec;FD=id||null;
-sheet(`<h3>${id?'✏️ সম্পাদনা':'➕ নতুন প্রশ্ন'}</h3><div class="sm2" id="fsc">${secChips()}</div><textarea id="fq" placeholder="প্রশ্ন">${esc(it.q)}</textarea><textarea id="fa" style="min-height:170px" placeholder="উত্তর">${esc(it.a)}</textarea><button class="pb" onclick="fsv()">💾 সেভ করুন</button>${id?'<button class="pb" style="background:#ef4444" onclick="fdl()">🗑 মুছে ফেলুন</button>':''}`)}
-function fsv(){const q=$('#fq').value.trim(),a=$('#fa').value.trim();if(!q)return tt('প্রশ্ন লিখুন');
-if(FD){const f=F(FD);f.it.q=q;f.it.a=a;f.it.sec=FS}else{if(v.s==null)return;S().items.push({id:U(),sec:FS,q,a,t:Date.now()})}
+let FY=[],BZ=new Set(),PI=null;
+function yrC(){return[2019,2020,2021,2022,2023].map(y=>`<button class="${FY.includes(y)?'on':''}" onclick="FY=FY.includes(${y})?FY.filter(z=>z!=${y}):FY.concat(${y});$('#fyc').innerHTML=yrC()">${bn(y)}</button>`).join('')}
+function qform(id){const f=id&&F(id),it=f?f.it:{q:'',a:'',sec:v.sec||'k'};FS=it.sec;FD=id||null;FY=(it.yr||[]).slice();
+sheet(`<h3>${id?'✏️ সম্পাদনা':'➕ নতুন প্রশ্ন'}</h3><div class="sm2" id="fsc">${secChips()}</div><small class="mu">সাল (ঐচ্ছিক, একাধিক বাছা যাবে)</small><div class="sm2" id="fyc">${yrC()}</div><textarea id="fq" placeholder="প্রশ্ন">${esc(it.q)}</textarea><textarea id="fa" style="min-height:170px" placeholder="উত্তর">${esc(it.a)}</textarea><button class="pb" onclick="fsv()">💾 সেভ করুন</button>${id?'<button class="pb" style="background:#ef4444" onclick="fdl()">🗑 মুছে ফেলুন</button>':''}`)}
+function fsv(){const q=$('#fq').value.trim(),a=$('#fa').value.trim();if(!q)return tt('প্রশ্ন লিখুন');const yr=FY.slice().sort();
+if(FD){const f=F(FD);f.it.q=q;f.it.a=a;f.it.sec=FS;f.it.yr=yr}else{if(v.s==null)return;S().items.push({id:U(),sec:FS,q,a,yr,t:Date.now()})}
 sv();closeSh();if(v.s!=null)v.sec=FS;const sy=scrollY;R();scrollTo(0,sy)}
-function fdl(){const id=FD;cf('এই প্রশ্নটি মুছে ফেলবেন?',()=>{const f=F(id);D.subs[f.s].items=D.subs[f.s].items.filter(x=>x.id!=id);sv();R()})}
+function fdl(){const id=FD;cf('এই প্রশ্নটি মুছে ফেলবেন?',()=>{const f=F(id);D.subs[f.s].items=D.subs[f.s].items.filter(x=>x.id!=id);ix('del',id).catch(()=>{});sv();R()})}
+/* ---------- AI helpers: keywords / points / image prompt ---------- */
+async function gtext(pr,json){if(!D.key){tt('আগে সেটিংসে Gemini API Key দিন');cfg();const e=new Error('Key নেই');e.fatal=1;throw e}
+const ms=await mdl();let last;for(const m of ms){try{
+const r=await fT(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(D.key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:pr}]}],generationConfig:json?{temperature:.3,responseMimeType:'application/json'}:{temperature:.5}})},45000);
+const j=await r.json();
+if(!r.ok){const msg=(j.error&&j.error.message)||('ত্রুটি '+r.status);if(r.status==400&&/API key/i.test(msg)){const e=new Error('API Key ঠিক নয়, সেটিংসে দেখুন');e.fatal=1;throw e}last=new Error(r.status==429?'কোটা শেষ, একটু পরে চেষ্টা করুন':msg);continue}
+const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('').trim();if(t)return t;last=new Error('AI খালি উত্তর দিয়েছে')
+}catch(e){if(e.fatal)throw e;last=e.name=='AbortError'?new Error('সময় শেষ, আবার চেষ্টা করুন'):e.name=='TypeError'?new Error('ইন্টারনেট সংযোগ দেখুন'):e}}
+throw last||new Error('AI ব্যর্থ')}
+async function ai(id,kind){const f=F(id);if(!f||BZ.has(id+kind))return;const it=f.it,sec=SEC[it.sec],sb=D.subs[f.s];if(!it.a)return tt('আগে উত্তর লিখুন');
+const ctx=`Subject: ${sb.n}\nSection: ${sec.n} (${sec.m} marks)\nQuestion: ${it.q}\nAnswer: ${it.a}`;let pr,js=0;
+if(kind=='kw'){js=1;pr=`নিচের প্রশ্ন ও উত্তর থেকে পরীক্ষায় সহজে মনে রাখার জন্য সবচেয়ে গুরুত্বপূর্ণ ৫ থেকে ১০টি কি-ওয়ার্ড বা কি-ফ্রেজ বের করো। প্রতিটি ছোট রাখো (১-৪ শব্দ), উত্তরে যে ভাষায় আছে সেভাবেই রাখো (টেকনিক্যাল শব্দ ইংরেজিতে)। শুধু JSON array দাও, যেমন ["শব্দ১","শব্দ২"]।\n\n${ctx}`}
+else if(kind=='pts')pr=`তুমি একজন অভিজ্ঞ মৎস্য বিজ্ঞান শিক্ষক। নিচের উত্তরটি পরীক্ষার খাতায় লেখার মতো করে পয়েন্ট আকারে সুন্দর ও গুছিয়ে লেখো। নিয়ম: ১) মূল উত্তরের তথ্য বাদ দেবে না, নিজে থেকে নতুন তথ্য বা সংখ্যা বানাবে না। ২) ${it.sec=='g'?'১০ নম্বরের জন্য বিস্তারিত: ছোট ভূমিকা, মূল পয়েন্টগুলো (ক্রমিক নম্বরসহ, প্রয়োজনে উপ-পয়েন্ট), শেষে সংক্ষিপ্ত উপসংহার':'৪ নম্বরের জন্য সংক্ষিপ্ত: ৪-৬টি পরিষ্কার পয়েন্ট'}। ৩) বাংলায় লেখো, টেকনিক্যাল শব্দ ইংরেজিতে ব্র্যাকেটে দিতে পারো। ৪) মার্কডাউন চিহ্ন (** বা #) ব্যবহার করবে না, শুধু সাধারণ লেখা ও ক্রমিক নম্বর।\n\n${ctx}`;
+else pr=`Write ONE ready-to-use prompt for an AI image generator to create a clean, exam-friendly, hand-drawn style labeled diagram/sketch that best illustrates the answer to the question below (for example fish anatomy, pond layout, life cycle, process flowchart). Requirements: black pen on plain white background, neat clear linework, minimal shading, all labels in English and clearly legible, choose portrait or landscape that suits the content. Output format: first the prompt paragraph, then one final line starting with "Labels:" listing the exact labels to draw, separated by commas. Output only that, no extra commentary.\n\n${ctx}`;
+BZ.add(id+kind);rc(id);tt('⏳ AI কাজ করছে…');
+try{let t=await gtext(pr,js);
+if(kind=='kw'){let a;try{a=JSON.parse(t.replace(/```json|```/g,'').trim())}catch(e){a=t.split(/[\n,،]+/)}it.kw=a.map(x=>String(x).replace(/^[\s\-•*\d.]+/,'').trim()).filter(Boolean).slice(0,12)}
+else it[kind]=t.replace(/\*\*/g,'').trim();
+sv();tt('✅ হয়েছে')}catch(e){tt('❌ '+e.message)}finally{BZ.delete(id+kind);rc(id)}}
+function dai(id,k){const f=F(id);delete f.it[k];sv();rc(id)}
+function cp(id,k){const f=F(id);navigator.clipboard.writeText(f.it[k]).then(()=>tt('কপি হয়েছে'),()=>tt('কপি হয়নি'))}
+/* ---------- answer images (IndexedDB) ---------- */
+const IDB=new Promise((ok,no)=>{try{const r=indexedDB.open('fishqa-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+function ix(m,k,val){return IDB.then(d=>new Promise((ok,no)=>{const t=d.transaction('i',m=='get'?'readonly':'readwrite'),st=t.objectStore('i'),q=m=='get'?st.get(k):m=='put'?st.put(val,k):st.delete(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}))}
+function hyd(){document.querySelectorAll('img[data-im]:not([src])').forEach(e=>ix('get',e.dataset.im).then(d=>{if(d)e.src=d}).catch(()=>{}))}
+function pimg(id){PI=id;$('#fi').click()}
+async function gimg(el){const f=el.files[0];el.value='';if(!f||!PI)return;const id=PI;try{const d=await shrink(f,1100);await ix('put',id,d);F(id).it.img=1;sv();rc(id);tt('ছবি যোগ হয়েছে')}catch(e){tt('ছবি সেভ হয়নি')}}
+function dimg(id){cf('ছবিটি সরিয়ে ফেলবেন?',()=>{ix('del',id).catch(()=>{});F(id).it.img=0;sv();rc(id)})}
 /* ---------- subjects ---------- */
-function se(i){const s=i==null?{n:'',en:'',code:'',ic:'📘'}:D.subs[i];
-sheet(`<h3>${i==null?'➕ নতুন বিষয়':'⚙️ বিষয় সম্পাদনা'}</h3><input id="s1" placeholder="বিষয়ের নাম (বাংলা)" value="${esc(s.n)}"><input id="s2" placeholder="English নাম (ঐচ্ছিক)" value="${esc(s.en||'')}"><input id="s3" placeholder="বিষয় কোড (ঐচ্ছিক)" value="${esc(s.code||'')}"><input id="s4" placeholder="ইমোজি" value="${esc(s.ic)}"><button class="pb" onclick="ssv(${i==null?'null':i})">💾 সেভ করুন</button>${i==null?'':`<button class="pb" style="background:#ef4444" onclick="sdl(${i})">🗑 বিষয়টি মুছুন</button>`}`)}
-function ssv(i){const n=$('#s1').value.trim();if(!n)return tt('নাম লিখুন');const o={n,en:$('#s2').value.trim(),code:$('#s3').value.trim(),ic:$('#s4').value.trim()||'📘'};
+function se(i){const s=i==null?{n:'',code:'',ic:'📘'}:D.subs[i];
+sheet(`<h3>${i==null?'➕ নতুন বিষয়':'⚙️ বিষয় সম্পাদনা'}</h3><input id="s1" placeholder="Subject name (English)" value="${esc(s.n)}"><input id="s3" placeholder="Subject code (optional)" value="${esc(s.code||'')}"><input id="s4" placeholder="ইমোজি" value="${esc(s.ic)}"><button class="pb" onclick="ssv(${i==null?'null':i})">💾 সেভ করুন</button>${i==null?'':`<button class="pb" style="background:#ef4444" onclick="sdl(${i})">🗑 বিষয়টি মুছুন</button>`}`)}
+function ssv(i){const n=$('#s1').value.trim();if(!n)return tt('নাম লিখুন');const o={n,en:'',code:$('#s3').value.trim(),ic:$('#s4').value.trim()||'📘',_en:1};
 if(i==null)D.subs.push({id:U(),items:[],...o});else Object.assign(D.subs[i],o);sv();closeSh();R()}
-function sdl(i){cf(`"${D.subs[i].n}" বিষয় ও এর ${bn(D.subs[i].items.length)}টি প্রশ্ন মুছে ফেলবেন?`,()=>{D.subs.splice(i,1);sv();go()})}
+function sdl(i){cf(`"${D.subs[i].n}" বিষয় ও এর ${bn(D.subs[i].items.length)}টি প্রশ্ন মুছে ফেলবেন?`,()=>{D.subs[i].items.forEach(x=>ix('del',x.id).catch(()=>{}));D.subs.splice(i,1);sv();go()})}
 /* ---------- photo scan (Gemini) ---------- */
 const PROMPT=`ছবিগুলো পরীক্ষার প্রশ্ন ও উত্তরের পাতা (বাংলা/ইংরেজি, মৎস্য বিজ্ঞান)। ছবির সব প্রশ্ন ও তার উত্তর হুবহু লিখে একটি JSON array আকারে দাও।
 নিয়ম: ১) নিজে থেকে কিছু বানাবে না, কিছু বাদ দেবে না; ছবিতে যেভাবে আছে সেভাবে (বাংলা ও ইংরেজি দুটোই) লিখবে। ২) প্রশ্নের ক্রমিক নম্বর (১।, ২., Q1) বাদ দিয়ে শুধু প্রশ্নের লেখা q-তে দাও। ৩) উত্তরে একাধিক লাইন বা পয়েন্ট থাকলে \\n দিয়ে লাইন ভাঙবে। ৪) উত্তর ছবিতে না থাকলে a খালি রাখবে। ৫) প্রশ্নের পাশে বা বিভাগের শিরোনামে নম্বর (যেমন ১, ৪, ১০) লেখা থাকলে marks-এ ইংরেজি সংখ্যায় দাও, না থাকলে null।
@@ -150,11 +202,12 @@ if(!r.ok){const msg=(j.error&&j.error.message)||('ত্রুটি '+r.status)
 const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');return parseJ(t)
 }catch(e){if(STOP){const x=new Error('থামানো হয়েছে');x.fatal=1;throw x}if(e.fatal)throw e;last=e.name=='AbortError'?new Error('সময় শেষ (৪৫ সেকেন্ড), আবার চেষ্টা করুন'):e.name=='TypeError'?new Error('ইন্টারনেট সংযোগ দেখুন'):e}}
 throw last||new Error('স্ক্যান ব্যর্থ')}
-function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const M=1800,r=Math.min(1,M/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*r);c.height=Math.round(i.height*r);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);res(d)};i.onerror=()=>rej(new Error('ছবি খোলা যায়নি'));i.src=u})}
+function shrink(f,M0){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const M=M0||1800,r=Math.min(1,M/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*r);c.height=Math.round(i.height*r);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);res(d)};i.onerror=()=>rej(new Error('ছবি খোলা যায়নি'));i.src=u})}
 const secOf=(m,a)=>{m=parseInt(m);if(m>0)return m<=2?'k':m<=6?'kh':'g';const w=(a||'').trim().split(/\s+/).filter(Boolean).length;return w<=25?'k':w<=140?'kh':'g'};
 const nk=s=>String(s).replace(/[\s\u200c\u200d.,;:?!।'"()\[\]\-–—]+/g,'').toLowerCase();
 function scn(){if(v.s!=null)SC.s=v.s;else if(SC.s>=D.subs.length)SC.s=0;IM=[];
-sheet(`<h3>📷 ছবি থেকে প্রশ্ন-উত্তর</h3><small class="mu">বিষয়</small><select id="sc_s" onchange="SC.s=+this.value">${D.subs.map((s,i)=>`<option value="${i}" ${i==SC.s?'selected':''}>${esc(s.ic+' '+s.n)}</option>`).join('')}</select><small class="mu">স্ক্যান পদ্ধতি</small><div class="sm2" id="sc_e">${sce()}</div><small class="mu">বিভাগ</small><div class="sm2" id="sc_c">${scc()}</div><div class="sm2"><button class="pb" onclick="$('#fc').click()">📷 ক্যামেরা</button><button class="pb" onclick="$('#fg').click()">🖼️ গ্যালারি</button></div><div class="ths" id="th"></div><button class="pb" id="gob" onclick="runScan()">🔍 স্ক্যান শুরু করুন</button><button class="pb" id="stp" style="background:#ef4444;display:none" onclick="stopScan()">⏹ থামান</button><div id="pgt" class="mu" style="text-align:center"></div><p class="mu">📴 অফলাইন: ইন্টারনেট ছাড়াই ফোনে বাংলা+ইংরেজি পড়ে (ছাপা লেখায় ভালো, প্রথমবার একটু সময় লাগে)। 🤖 Gemini: ইন্টারনেট ও API Key লাগে, হাতের লেখায় ভালো। "ক/খ/গ" না বেছে দিলে নম্বর বা উত্তরের দৈর্ঘ্য দেখে নিজেই ভাগ করবে।</p>`)}
+sheet(`<h3>📷 ছবি থেকে প্রশ্ন-উত্তর</h3><small class="mu">বিষয়</small><select id="sc_s" onchange="SC.s=+this.value">${D.subs.map((s,i)=>`<option value="${i}" ${i==SC.s?'selected':''}>${esc(s.ic+' '+s.n)}</option>`).join('')}</select><small class="mu">স্ক্যান পদ্ধতি</small><div class="sm2" id="sc_e">${sce()}</div><small class="mu">বিভাগ</small><div class="sm2" id="sc_c">${scc()}</div><small class="mu">সাল (ঐচ্ছিক — সব প্রশ্নে বসবে)</small><div class="sm2" id="sc_y">${scy()}</div><div class="sm2"><button class="pb" onclick="$('#fc').click()">📷 ক্যামেরা</button><button class="pb" onclick="$('#fg').click()">🖼️ গ্যালারি</button></div><div class="ths" id="th"></div><button class="pb" id="gob" onclick="runScan()">🔍 স্ক্যান শুরু করুন</button><button class="pb" id="stp" style="background:#ef4444;display:none" onclick="stopScan()">⏹ থামান</button><div id="pgt" class="mu" style="text-align:center"></div><p class="mu">📴 অফলাইন: ইন্টারনেট ছাড়াই ফোনে বাংলা+ইংরেজি পড়ে (ছাপা লেখায় ভালো, প্রথমবার একটু সময় লাগে)। 🤖 Gemini: ইন্টারনেট ও API Key লাগে, হাতের লেখায় ভালো। "ক/খ/গ" না বেছে দিলে নম্বর বা উত্তরের দৈর্ঘ্য দেখে নিজেই ভাগ করবে।</p>`)}
+function scy(){return[2019,2020,2021,2022,2023].map(y=>`<button class="${SC.yr.includes(y)?'on':''}" onclick="SC.yr=SC.yr.includes(${y})?SC.yr.filter(z=>z!=${y}):SC.yr.concat(${y});$('#sc_y').innerHTML=scy()">${bn(y)}</button>`).join('')}
 function sce(){return[['off','📴 অফলাইন'],['ai','🤖 Gemini']].map(x=>`<button class="${D.eng==x[0]?'on':''}" onclick="D.eng='${x[0]}';sv();$('#sc_e').innerHTML=sce()">${x[1]}</button>`).join('')}
 function scc(){return[['auto','🤖 অটো'],['k','ক · ১'],['kh','খ · ৪'],['g','গ · ১০']].map(x=>`<button class="${SC.sec==x[0]?'on':''}" onclick="SC.sec='${x[0]}';$('#sc_c').innerHTML=scc()">${x[1]}</button>`).join('')}
 /* ---------- offline OCR (Tesseract, ফোনেই চলে) ---------- */
@@ -203,18 +256,18 @@ function rvi(i){const x=RV[i],c=SEC[x.sec];return`<div class="rv ${x.keep?'':'of
 function rvw(){const n=RV.filter(x=>x.keep).length;sheet(`<h3>✅ ${bn(RV.length)}টি প্রশ্ন পাওয়া গেছে</h3><p class="mu">দেখে ঠিক করে নিন — বিভাগ বদলানো, লেখা সম্পাদনা বা টিক তুলে বাদ দেওয়া যাবে।</p>${RAW?`<details><summary>📝 OCR-এর কাঁচা লেখা (ভুল ভাগ হলে এখান থেকে কপি করুন)</summary><textarea readonly rows="8">${esc(RAW)}</textarea></details>`:''}${RV.map((x,i)=>rvi(i)).join('')}<button class="pb" id="rvs" onclick="rvs()">💾 সেভ করুন (${bn(n)}টি)</button>`)}
 function rvc(){const b=$('#rvs');if(b)b.textContent=`💾 সেভ করুন (${bn(RV.filter(x=>x.keep).length)}টি)`}
 function rvs(){const L=RV.filter(x=>x.keep&&x.q.trim());if(!L.length)return tt('কিছু বেছে নিন');const s=D.subs[SC.s],cn={k:0,kh:0,g:0};
-L.forEach(x=>{s.items.push({id:U(),sec:x.sec,q:x.q.trim(),a:x.a.trim(),t:Date.now()});cn[x.sec]++});sv();closeSh();
+L.forEach(x=>{s.items.push({id:U(),sec:x.sec,q:x.q.trim(),a:x.a.trim(),yr:SC.yr.slice().sort(),t:Date.now()});cn[x.sec]++});SC.yr=[];sv();closeSh();
 const top=Object.keys(cn).sort((a,b)=>cn[b]-cn[a])[0];go(SC.s,top);tt(`${bn(L.length)}টি প্রশ্ন যোগ হয়েছে (ক ${bn(cn.k)} · খ ${bn(cn.kh)} · গ ${bn(cn.g)})`)}
 /* ---------- settings / backup ---------- */
-function cfg(){sheet(`<h3>⚙️ সেটিংস</h3><h3>🎨 থিম</h3><div class="sm2"><button onclick="D.th='';sv();R()">অটো</button><button onclick="D.th='light';sv();R()">☀️ লাইট</button><button onclick="D.th='dark';sv();R()">🌙 ডার্ক</button></div><h3>🤖 ছবি স্ক্যান (Gemini)</h3><input id="gk" type="password" placeholder="Gemini API Key" value="${esc(D.key)}" oninput="D.key=this.value.trim();MC=null;sv()"><input id="gm" placeholder="মডেল (খালি রাখলে অটো)" value="${esc(D.model)}" oninput="D.model=this.value.trim();sv()"><button class="pb" onclick="ktest()">🔑 Key যাচাই করুন</button><p class="mu" id="kr">Key বিনামূল্যে পাওয়া যায়: aistudio.google.com</p><h3>💾 ব্যাকআপ</h3><div class="sm2"><button onclick="fshare()">📤 ফাইল শেয়ার/সেভ</button><button onclick="$('#bf').click()">📥 ফাইল থেকে রিস্টোর</button><button onclick="navigator.clipboard.writeText(snap()).then(()=>tt('কপি হয়েছে'),()=>tt('কপি হয়নি'))">📋 কপি</button></div><textarea id="rs" placeholder="কপি করা ব্যাকআপ এখানে পেস্ট করুন"></textarea><button class="pb" style="background:var(--mu)" onclick="rpv($('#rs').value)">পেস্ট থেকে রিস্টোর</button><p class="mu" style="text-align:center">ডেভেলপার: শাহরিয়ার মাহমুদ সম্রাট</p>`)}
+function cfg(){sheet(`<h3>⚙️ সেটিংস</h3><h3>🎨 থিম</h3><div class="sm2"><button onclick="D.th='';sv();R()">অটো</button><button onclick="D.th='light';sv();R()">☀️ লাইট</button><button onclick="D.th='dark';sv();R()">🌙 ডার্ক</button></div><h3>🤖 ছবি স্ক্যান (Gemini)</h3><input id="gk" type="password" placeholder="Gemini API Key" value="${esc(D.key)}" oninput="D.key=this.value.trim();MC=null;sv()"><input id="gm" placeholder="মডেল (খালি রাখলে অটো)" value="${esc(D.model)}" oninput="D.model=this.value.trim();sv()"><button class="pb" onclick="ktest()">🔑 Key যাচাই করুন</button><p class="mu" id="kr">Key বিনামূল্যে পাওয়া যায়: aistudio.google.com</p><h3>💾 ব্যাকআপ</h3><div class="sm2"><button onclick="fshare()">📤 ফাইল শেয়ার/সেভ</button><button onclick="$('#bf').click()">📥 ফাইল থেকে রিস্টোর</button><button onclick="snap().then(t=>navigator.clipboard.writeText(t)).then(()=>tt('কপি হয়েছে'),()=>tt('কপি হয়নি'))">📋 কপি</button></div><textarea id="rs" placeholder="কপি করা ব্যাকআপ এখানে পেস্ট করুন"></textarea><button class="pb" style="background:var(--mu)" onclick="rpv($('#rs').value)">পেস্ট থেকে রিস্টোর</button><p class="mu" style="text-align:center">ডেভেলপার: শাহরিয়ার মাহমুদ সম্রাট</p>`)}
 async function ktest(){const r=$('#kr');if(!D.key)return r.textContent='আগে Key দিন';r.textContent='⏳ যাচাই হচ্ছে…';MC=null;try{const x=await fT(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=5&key=${encodeURIComponent(D.key)}`,{},15000);if(!x.ok)throw 0;const m=await mdl();r.textContent='✅ Key ঠিক আছে · মডেল: '+m[0]}catch(e){r.textContent='❌ Key ঠিক নয় বা ইন্টারনেট নেই'}}
-const snap=()=>JSON.stringify({app:'fishqa',v:1,subs:D.subs});
-function rpv(t){let j;try{j=JSON.parse(t)}catch(e){return tt('ব্যাকআপ পড়া যায়নি')}if(!j||!Array.isArray(j.subs))return tt('এটি ফিশ অ্যাপের ব্যাকআপ নয়');cf(`রিস্টোর করলে এখনকার সব ডেটা মুছে ${bn(j.subs.length)}টি বিষয় বসবে। এগোবেন?`,()=>{D.subs=j.subs;sv();go();tt('রিস্টোর হয়েছে')})}
+async function snap(){const im={};for(const sb of D.subs)for(const it of sb.items)if(it.img){try{const d=await ix('get',it.id);if(d)im[it.id]=d}catch(e){}}return JSON.stringify({app:'fishqa',v:2,subs:D.subs,img:im})}
+function rpv(t){let j;try{j=JSON.parse(t)}catch(e){return tt('ব্যাকআপ পড়া যায়নি')}if(!j||!Array.isArray(j.subs))return tt('এটি ফিশ অ্যাপের ব্যাকআপ নয়');cf(`রিস্টোর করলে এখনকার সব ডেটা মুছে ${bn(j.subs.length)}টি বিষয় বসবে। এগোবেন?`,async()=>{D.subs=mig(j).subs;const im=j.img||{};for(const k of Object.keys(im)){try{await ix('put',k,im[k])}catch(e){}}D.subs.forEach(sb=>sb.items.forEach(it=>{if(it.img&&!im[it.id])it.img=0}));sv();go();tt('রিস্টোর হয়েছে')})}
 function ffile(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>rpv(r.result);r.readAsText(f);el.value=''}
-async function fshare(){const fn='Fish-QA-backup-'+new Date().toISOString().slice(0,10)+'.json',C=window.Capacitor&&Capacitor.Plugins;
-try{if(C&&C.Filesystem&&C.Share){const w=await C.Filesystem.writeFile({path:fn,data:snap(),directory:'CACHE',encoding:'utf8'});await C.Share.share({title:'ফিশ প্রশ্নোত্তর ব্যাকআপ',files:[w.uri],dialogTitle:'Drive বেছে নিন'});return}}catch(e){if(/cancel/i.test(String(e&&e.message)))return}
-try{const f=new File([snap()],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'ফিশ প্রশ্নোত্তর ব্যাকআপ'});return}}catch(e){if(e.name=='AbortError')return}
-navigator.clipboard.writeText(snap()).then(()=>tt('শেয়ার সমর্থিত নয়, ব্যাকআপ কপি হয়েছে'),()=>tt('শেয়ার/কপি হয়নি'))}
+async function fshare(){const fn='Fish-QA-backup-'+new Date().toISOString().slice(0,10)+'.json',C=window.Capacitor&&Capacitor.Plugins,data=await snap();
+try{if(C&&C.Filesystem&&C.Share){const w=await C.Filesystem.writeFile({path:fn,data,directory:'CACHE',encoding:'utf8'});await C.Share.share({title:'ফিশ প্রশ্নোত্তর ব্যাকআপ',files:[w.uri],dialogTitle:'Drive বেছে নিন'});return}}catch(e){if(/cancel/i.test(String(e&&e.message)))return}
+try{const f=new File([data],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'ফিশ প্রশ্নোত্তর ব্যাকআপ'});return}}catch(e){if(e.name=='AbortError')return}
+navigator.clipboard.writeText(data).then(()=>tt('শেয়ার সমর্থিত নয়, ব্যাকআপ কপি হয়েছে'),()=>tt('শেয়ার/কপি হয়নি'))}
 /* ---------- nav & back button ---------- */
 function nav(k){closeSh();if(k==0)go();if(k==1){go();setTimeout(()=>$('#sq')&&$('#sq').focus(),80)}if(k==2)scn();if(k==3)ls('s');if(k==4)cfg()}
 (function(){const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&A.addListener)A.addListener('backButton',()=>{if($('#sh').classList.contains('on'))closeSh();else if(v.s!=null)go();else A.exitApp()})})();
